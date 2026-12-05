@@ -1,20 +1,41 @@
+export interface Curriculum {
+  id: string;
+  name: string;
+  shortName: string;
+}
+
+export interface Level {
+  id: string;
+  label: string;
+  shortLabel: string;
+}
+
+export interface QuizQuestion {
+  id: string;
+  question: string;
+  options: string[];
+  correctIndex: number;
+  explanation?: string;
+}
+
 export interface Lesson {
   id: string;
   slug: string;
   title: string;
+  trackId: string;
   levelId: string;
-  levelLabel?: string;
-  trackId?: string;
-  summary?: string;
+  summary: string;
+  minutes: number;
+  quizId?: string;
 }
 
 export interface Quiz {
   id: string;
-  slug?: string;
+  slug: string;
   title: string;
-  levelId?: string;
-  trackId?: string;
-  questionCount?: number;
+  trackId: string;
+  levelId: string;
+  questions: QuizQuestion[];
 }
 
 export interface Track {
@@ -22,11 +43,11 @@ export interface Track {
   slug: string;
   title: string;
   subject: string;
-  curriculum: string;
+  subjectId: string;
+  curriculumId: string;
   description: string;
   available?: boolean;
-  lessons: Lesson[];
-  quizzes?: Quiz[];
+  levels: Level[];
 }
 
 export const DEFAULT_TRACK_ID = "ug-ncdc-chemistry";
@@ -38,9 +59,25 @@ export const routes = {
   explore: () => "/explore",
   progress: () => "/progress",
   track: (idOrSlug: string = DEFAULT_TRACK_ID) => `/tracks/${idOrSlug}`,
-  lesson: (lessonIdOrSlug: string) => `/lessons/${lessonIdOrSlug}`,
+  lesson: (trackId: string, lessonSlug: string) =>
+    `/tracks/${trackId}/lessons/${lessonSlug}`,
   quiz: (quizIdOrSlug: string) => `/quizzes/${quizIdOrSlug}`,
 };
+
+export const curricula: Curriculum[] = [
+  {
+    id: "ug-ncdc-lower-secondary",
+    name: "Uganda NCDC Lower Secondary",
+    shortName: "Uganda NCDC",
+  },
+];
+
+const seniorLevels: Level[] = [
+  { id: "s1", label: "Senior 1", shortLabel: "S1" },
+  { id: "s2", label: "Senior 2", shortLabel: "S2" },
+  { id: "s3", label: "Senior 3", shortLabel: "S3" },
+  { id: "s4", label: "Senior 4", shortLabel: "S4" },
+];
 
 export const tracks: Track[] = [
   {
@@ -48,162 +85,236 @@ export const tracks: Track[] = [
     slug: DEFAULT_TRACK_ID,
     title: "Lower Secondary Chemistry",
     subject: "Chemistry",
-    curriculum: "Uganda NCDC Lower Secondary",
+    subjectId: "chemistry",
+    curriculumId: "ug-ncdc-lower-secondary",
     description:
       "Core chemistry concepts, practical skills, and revision for Senior 1 to Senior 4.",
     available: true,
-    lessons: [
+    levels: seniorLevels,
+  },
+];
+
+export const lessons: Lesson[] = [
+  {
+    id: "s1-matter-states",
+    slug: "s1-matter-states",
+    title: "States of Matter & Particle Theory",
+    trackId: DEFAULT_TRACK_ID,
+    levelId: "s1",
+    summary: "Solids, liquids, gases, changes of state, and diffusion.",
+    minutes: 15,
+    quizId: "quiz-s1-matter",
+  },
+  {
+    id: "s2-atomic-structure",
+    slug: "s2-atomic-structure",
+    title: "Atoms, Elements & The Periodic Table",
+    trackId: DEFAULT_TRACK_ID,
+    levelId: "s2",
+    summary: "Subatomic particles, electronic configuration, and periodic trends.",
+    minutes: 20,
+    quizId: "quiz-s2-atoms",
+  },
+  {
+    id: "s3-mole-concept",
+    slug: "s3-mole-concept",
+    title: "The Mole Concept & Chemical Equations",
+    trackId: DEFAULT_TRACK_ID,
+    levelId: "s3",
+    summary: "Molar mass, reacting quantities, and balancing equations.",
+    minutes: 25,
+    quizId: "quiz-s3-moles",
+  },
+  {
+    id: "s4-organic-chemistry",
+    slug: "s4-organic-chemistry",
+    title: "Introduction to Organic Chemistry",
+    trackId: DEFAULT_TRACK_ID,
+    levelId: "s4",
+    summary: "Hydrocarbons, homologous series, and everyday polymers.",
+    minutes: 25,
+    quizId: "quiz-s4-organic",
+  },
+];
+
+export const quizzes: Quiz[] = [
+  {
+    id: "quiz-s1-matter",
+    slug: "quiz-s1-matter",
+    title: "States of Matter Quick Quiz",
+    trackId: DEFAULT_TRACK_ID,
+    levelId: "s1",
+    questions: [
       {
-        id: "s1-matter-states",
-        slug: "s1-matter-states",
-        title: "States of Matter & Particle Theory",
-        levelId: "s1",
-        levelLabel: "Senior 1",
-        trackId: DEFAULT_TRACK_ID,
-        summary: "Solids, liquids, gases, changes of state, and diffusion.",
+        id: "q-s1-1",
+        question:
+          "Which state of matter has particles tightly packed in a fixed arrangement?",
+        options: ["Solid", "Liquid", "Gas", "Plasma"],
+        correctIndex: 0,
+        explanation:
+          "Particles in a solid are closely packed in a regular structure and vibrate about fixed positions.",
       },
       {
-        id: "s2-atomic-structure",
-        slug: "s2-atomic-structure",
-        title: "Atoms, Elements & The Periodic Table",
-        levelId: "s2",
-        levelLabel: "Senior 2",
-        trackId: DEFAULT_TRACK_ID,
-        summary: "Subatomic particles, electronic configuration, and periodic trends.",
+        id: "q-s1-2",
+        question: "What is the change of state from liquid to gas at the surface called?",
+        options: ["Condensation", "Evaporation", "Melting", "Freezing"],
+        correctIndex: 1,
+        explanation:
+          "Evaporation happens at the surface of a liquid at temperatures below its boiling point.",
       },
       {
-        id: "s3-mole-concept",
-        slug: "s3-mole-concept",
-        title: "The Mole Concept & Chemical Equations",
-        levelId: "s3",
-        levelLabel: "Senior 3",
-        trackId: DEFAULT_TRACK_ID,
-        summary: "Molar mass, reacting quantities, and balancing equations.",
-      },
-      {
-        id: "s4-organic-chemistry",
-        slug: "s4-organic-chemistry",
-        title: "Introduction to Organic Chemistry",
-        levelId: "s4",
-        levelLabel: "Senior 4",
-        trackId: DEFAULT_TRACK_ID,
-        summary: "Hydrocarbons, homologous series, and everyday polymers.",
+        id: "q-s1-3",
+        question: "Diffusion is fastest in which state of matter?",
+        options: ["Solid", "Liquid", "Gas", "It is the same in all states"],
+        correctIndex: 2,
+        explanation:
+          "Gas particles move fastest and are far apart, so they spread out most quickly.",
       },
     ],
-    quizzes: [
+  },
+  {
+    id: "quiz-s2-atoms",
+    slug: "quiz-s2-atoms",
+    title: "Atoms & Periodic Table Check",
+    trackId: DEFAULT_TRACK_ID,
+    levelId: "s2",
+    questions: [
       {
-        id: "quiz-s1-matter",
-        slug: "quiz-s1-matter",
-        title: "States of Matter Quick Quiz",
-        levelId: "s1",
-        trackId: DEFAULT_TRACK_ID,
-        questionCount: 5,
+        id: "q-s2-1",
+        question: "Which subatomic particle has a negative charge?",
+        options: ["Proton", "Neutron", "Electron", "Nucleus"],
+        correctIndex: 2,
+        explanation: "Electrons carry a negative charge and orbit the nucleus.",
       },
       {
-        id: "quiz-s2-atoms",
-        slug: "quiz-s2-atoms",
-        title: "Atoms & Periodic Table Check",
-        levelId: "s2",
-        trackId: DEFAULT_TRACK_ID,
-        questionCount: 5,
+        id: "q-s2-2",
+        question: "What is the electronic configuration of sodium (atomic number 11)?",
+        options: ["2.8.1", "2.9", "2.8.2", "8.2.1"],
+        correctIndex: 0,
+        explanation: "Sodium's 11 electrons fill shells as 2, 8, then 1.",
       },
       {
-        id: "quiz-s3-moles",
-        slug: "quiz-s3-moles",
-        title: "Mole Concept Practice",
-        levelId: "s3",
-        trackId: DEFAULT_TRACK_ID,
-        questionCount: 5,
+        id: "q-s2-3",
+        question: "Elements in the same group of the periodic table have the same number of…",
+        options: ["Neutrons", "Outer-shell electrons", "Protons", "Shells"],
+        correctIndex: 1,
+        explanation:
+          "Group number matches the number of electrons in the outermost shell, which drives similar chemical behaviour.",
+      },
+    ],
+  },
+  {
+    id: "quiz-s3-moles",
+    slug: "quiz-s3-moles",
+    title: "Mole Concept Practice",
+    trackId: DEFAULT_TRACK_ID,
+    levelId: "s3",
+    questions: [
+      {
+        id: "q-s3-1",
+        question:
+          "Why must a chemical equation be balanced before stoichiometry calculations?",
+        options: [
+          "To obey conservation of mass and atom count",
+          "To increase reaction temperature",
+          "To remove state symbols",
+          "To convert solids into gases",
+        ],
+        correctIndex: 0,
+        explanation:
+          "Matter is conserved in chemical reactions, so each element must have the same number of atoms on both sides.",
       },
       {
-        id: "quiz-s4-organic",
-        slug: "quiz-s4-organic",
-        title: "Organic Chemistry Drill",
-        levelId: "s4",
-        trackId: DEFAULT_TRACK_ID,
-        questionCount: 5,
+        id: "q-s3-2",
+        question: "What is the molar mass of water, H₂O? (H = 1, O = 16)",
+        options: ["17 g/mol", "18 g/mol", "32 g/mol", "34 g/mol"],
+        correctIndex: 1,
+        explanation: "2 × 1 + 16 = 18 g/mol.",
+      },
+      {
+        id: "q-s3-3",
+        question: "How many particles are in one mole of a substance?",
+        options: ["6.02 × 10²³", "1.6 × 10⁻¹⁹", "3.0 × 10⁸", "1000"],
+        correctIndex: 0,
+        explanation: "One mole contains Avogadro's constant, 6.02 × 10²³ particles.",
+      },
+    ],
+  },
+  {
+    id: "quiz-s4-organic",
+    slug: "quiz-s4-organic",
+    title: "Organic Chemistry Drill",
+    trackId: DEFAULT_TRACK_ID,
+    levelId: "s4",
+    questions: [
+      {
+        id: "q-s4-1",
+        question: "Alkanes are described as saturated because they contain…",
+        options: [
+          "Only single carbon–carbon bonds",
+          "At least one C=C double bond",
+          "Oxygen atoms",
+          "A benzene ring",
+        ],
+        correctIndex: 0,
+        explanation: "Saturated hydrocarbons have only single C–C bonds.",
+      },
+      {
+        id: "q-s4-2",
+        question: "What is the general formula of the alkenes?",
+        options: ["CₙH₂ₙ₊₂", "CₙH₂ₙ", "CₙH₂ₙ₋₂", "CₙH₂ₙ₊₁OH"],
+        correctIndex: 1,
+        explanation: "Alkenes such as ethene (C₂H₄) follow CₙH₂ₙ.",
+      },
+      {
+        id: "q-s4-3",
+        question: "Polythene is made by the polymerisation of which monomer?",
+        options: ["Methane", "Ethanol", "Ethene", "Propane"],
+        correctIndex: 2,
+        explanation:
+          "Many ethene molecules join through addition polymerisation to form polythene.",
       },
     ],
   },
 ];
 
+export function getCurriculum(curriculumId?: string): Curriculum | undefined {
+  if (!curriculumId) return curricula[0];
+  return curricula.find((c) => c.id === curriculumId);
+}
+
+export function getTracksByCurriculum(curriculumId: string): Track[] {
+  return tracks.filter((t) => t.curriculumId === curriculumId);
+}
+
+export function getTrack(idOrSlug: string = DEFAULT_TRACK_ID): Track | undefined {
+  return tracks.find((t) => t.id === idOrSlug || t.slug === idOrSlug);
+}
+
 export function isTrackAvailable(trackOrId?: Track | string | null): boolean {
   if (!trackOrId) return false;
-  const track =
-    typeof trackOrId === "string" ? getTrack(trackOrId) : trackOrId;
+  const track = typeof trackOrId === "string" ? getTrack(trackOrId) : trackOrId;
   return Boolean(track && track.available !== false);
 }
 
-export function getTrack(
-  idOrSlug: string = DEFAULT_TRACK_ID
-): Track | undefined {
-  if (!tracks.length) return undefined;
-  return (
-    tracks.find((t) => t.id === idOrSlug || t.slug === idOrSlug) ?? tracks[0]
+export function getLevel(track: Track | undefined, levelId: string): Level | undefined {
+  return track?.levels.find((level) => level.id === levelId);
+}
+
+export function getLessonsForTrack(trackId: string = DEFAULT_TRACK_ID): Lesson[] {
+  return lessons.filter((lesson) => lesson.trackId === trackId);
+}
+
+export function getLesson(trackId: string, slug: string): Lesson | undefined {
+  return lessons.find(
+    (lesson) => lesson.trackId === trackId && (lesson.slug === slug || lesson.id === slug),
   );
 }
 
-export function getLessonsForTrack(
-  trackId: string = DEFAULT_TRACK_ID
-): Lesson[] {
-  const track = getTrack(trackId);
-  return Array.isArray(track?.lessons) ? track.lessons : [];
+export function getQuizzesForTrack(trackId: string = DEFAULT_TRACK_ID): Quiz[] {
+  return quizzes.filter((quiz) => quiz.trackId === trackId);
 }
 
-export function getLesson(
-  idOrSlug: string,
-  trackId: string = DEFAULT_TRACK_ID
-): Lesson | undefined {
-  const lessons = getLessonsForTrack(trackId);
-  return (
-    lessons.find((l) => l.id === idOrSlug || l.slug === idOrSlug) ?? lessons[0]
-  );
-}
-
-export function getQuizzesForTrack(
-  trackId: string = DEFAULT_TRACK_ID
-): Quiz[] {
-  const track = getTrack(trackId);
-  if (!track) return [];
-  if (Array.isArray(track.quizzes) && track.quizzes.length > 0) {
-    return track.quizzes;
-  }
-  const lessons = Array.isArray(track.lessons) ? track.lessons : [];
-  return lessons.map((lesson, idx) => ({
-    id: `quiz-${lesson.id || idx + 1}`,
-    slug: `quiz-${lesson.slug || idx + 1}`,
-    title: `${lesson.title} Quiz`,
-    levelId: lesson.levelId,
-    trackId: track.id,
-    questionCount: 5,
-  }));
-}
-
-export function getQuiz(
-  idOrSlug: string,
-  trackId: string = DEFAULT_TRACK_ID
-): Quiz | undefined {
-  const quizzes = getQuizzesForTrack(trackId);
-  return (
-    quizzes.find((q) => q.id === idOrSlug || q.slug === idOrSlug) ?? quizzes[0]
-  );
-}
-
-export function getCurriculum() {
-  const allLessons = tracks.flatMap((t) =>
-    Array.isArray(t.lessons) ? t.lessons : []
-  );
-  const allQuizzes = tracks.flatMap((t) => getQuizzesForTrack(t.id));
-  return {
-    tracks,
-    defaultTrackId: DEFAULT_TRACK_ID,
-    lessons: allLessons,
-    quizzes: allQuizzes,
-  };
-}
-
-export function getLevel(xpOrLevel: number = 0): number {
-  const safeValue = Number.isFinite(xpOrLevel) ? xpOrLevel : 0;
-  if (safeValue < 0) return 1;
-  return Math.max(1, Math.floor(safeValue / 100) + 1);
+export function getQuiz(idOrSlug: string): Quiz | undefined {
+  return quizzes.find((quiz) => quiz.id === idOrSlug || quiz.slug === idOrSlug);
 }
