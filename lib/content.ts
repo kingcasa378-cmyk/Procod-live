@@ -4,6 +4,7 @@ export interface Lesson {
   title: string;
   levelId: string;
   levelLabel?: string;
+  trackId?: string;
   summary?: string;
 }
 
@@ -12,6 +13,7 @@ export interface Quiz {
   slug?: string;
   title: string;
   levelId?: string;
+  trackId?: string;
   questionCount?: number;
 }
 
@@ -57,6 +59,7 @@ export const tracks: Track[] = [
         title: "States of Matter & Particle Theory",
         levelId: "s1",
         levelLabel: "Senior 1",
+        trackId: DEFAULT_TRACK_ID,
         summary: "Solids, liquids, gases, changes of state, and diffusion.",
       },
       {
@@ -65,6 +68,7 @@ export const tracks: Track[] = [
         title: "Atoms, Elements & The Periodic Table",
         levelId: "s2",
         levelLabel: "Senior 2",
+        trackId: DEFAULT_TRACK_ID,
         summary: "Subatomic particles, electronic configuration, and periodic trends.",
       },
       {
@@ -73,6 +77,7 @@ export const tracks: Track[] = [
         title: "The Mole Concept & Chemical Equations",
         levelId: "s3",
         levelLabel: "Senior 3",
+        trackId: DEFAULT_TRACK_ID,
         summary: "Molar mass, reacting quantities, and balancing equations.",
       },
       {
@@ -81,6 +86,7 @@ export const tracks: Track[] = [
         title: "Introduction to Organic Chemistry",
         levelId: "s4",
         levelLabel: "Senior 4",
+        trackId: DEFAULT_TRACK_ID,
         summary: "Hydrocarbons, homologous series, and everyday polymers.",
       },
     ],
@@ -90,6 +96,7 @@ export const tracks: Track[] = [
         slug: "quiz-s1-matter",
         title: "States of Matter Quick Quiz",
         levelId: "s1",
+        trackId: DEFAULT_TRACK_ID,
         questionCount: 5,
       },
       {
@@ -97,6 +104,7 @@ export const tracks: Track[] = [
         slug: "quiz-s2-atoms",
         title: "Atoms & Periodic Table Check",
         levelId: "s2",
+        trackId: DEFAULT_TRACK_ID,
         questionCount: 5,
       },
       {
@@ -104,6 +112,7 @@ export const tracks: Track[] = [
         slug: "quiz-s3-moles",
         title: "Mole Concept Practice",
         levelId: "s3",
+        trackId: DEFAULT_TRACK_ID,
         questionCount: 5,
       },
       {
@@ -111,6 +120,7 @@ export const tracks: Track[] = [
         slug: "quiz-s4-organic",
         title: "Organic Chemistry Drill",
         levelId: "s4",
+        trackId: DEFAULT_TRACK_ID,
         questionCount: 5,
       },
     ],
@@ -140,6 +150,16 @@ export function getLessonsForTrack(
   return Array.isArray(track?.lessons) ? track.lessons : [];
 }
 
+export function getLesson(
+  idOrSlug: string,
+  trackId: string = DEFAULT_TRACK_ID
+): Lesson | undefined {
+  const lessons = getLessonsForTrack(trackId);
+  return (
+    lessons.find((l) => l.id === idOrSlug || l.slug === idOrSlug) ?? lessons[0]
+  );
+}
+
 export function getQuizzesForTrack(
   trackId: string = DEFAULT_TRACK_ID
 ): Quiz[] {
@@ -154,8 +174,19 @@ export function getQuizzesForTrack(
     slug: `quiz-${lesson.slug || idx + 1}`,
     title: `${lesson.title} Quiz`,
     levelId: lesson.levelId,
+    trackId: track.id,
     questionCount: 5,
   }));
+}
+
+export function getQuiz(
+  idOrSlug: string,
+  trackId: string = DEFAULT_TRACK_ID
+): Quiz | undefined {
+  const quizzes = getQuizzesForTrack(trackId);
+  return (
+    quizzes.find((q) => q.id === idOrSlug || q.slug === idOrSlug) ?? quizzes[0]
+  );
 }
 
 export function getCurriculum() {
