@@ -32,9 +32,11 @@ export const DEFAULT_TRACK_ID = "ug-ncdc-chemistry";
 export const routes = {
   home: "/",
   tracks: "/tracks",
+  explore: "/explore",
+  progress: () => "/progress",
   track: (idOrSlug: string) => `/tracks/${idOrSlug}`,
   lesson: (lessonId: string) => `/lessons/${lessonId}`,
-  quiz: (lessonId: string) => `/quiz/${lessonId}`,
+  quiz: (lessonId: string) => `/quizzes/${lessonId}`,
 };
 
 export const tracks: Track[] = [
