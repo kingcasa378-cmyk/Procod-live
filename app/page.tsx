@@ -1,4 +1,4 @@
-port { LessonCard, QuizCard } from '@/components/content/lesson-card'
+import { LessonCard, QuizCard } from '@/components/content/lesson-card'
 import { SectionHeading } from '@/components/content/section-heading'
 import { TrackCard } from '@/components/content/track-card'
 import { RecentActivity } from '@/components/dashboard/recent-activity'
