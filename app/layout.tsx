@@ -16,7 +16,9 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body className="min-h-screen antialiased">
-        <StudyProvider>{children}</StudyProvider>
+        <StudyProvider>
+          <main className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6">{children}</main>
+        </StudyProvider>
       </body>
     </html>
   );
